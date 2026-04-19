@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0d0d0d;
+      --surface:  #141414;
+      --card:     #1a1a1a;
+      --border:   #2a2a2a;
+      --accent:   #f0e040;
+      --accent2:  #40e0b0;
+      --danger:   #ff4455;
+      --text:     #f0ede6;
+      --muted:    #666;
+      --radius:   10px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      padding: 0 0 60px 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 40px;
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+    }
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 2rem;
+      letter-spacing: -0.04em;
+      color: var(--accent);
+    }
+    header span {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── TOTAL BANNER ── */
+    .total-banner {
+      margin: 32px 0 0 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 24px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .total-banner .label {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .total-banner .amount {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* ── ADD FORM ── */
+    .add-form {
+      margin-top: 28px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+    }
+    .add-form h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 12px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    select option { background: #1a1a1a; }
+
+    .btn-add {
+      width: 100%;
+      margin-top: 14px;
+      background: var(--accent);
+      color: #0d0d0d;
+      border: none;
+      border-radius: 6px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 13px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn-add:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-add:active { transform: translateY(0); }
+
+    /* ── TABLE ── */
+    .expenses-section { margin-top: 32px; }
+    .expenses-section h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .expense-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .expense-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      align-items: center;
+      gap: 16px;
+      animation: fadeIn 0.3s ease;
+      transition: border-color 0.2s;
+    }
+    .expense-row:hover { border-color: #333; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .exp-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .exp-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .cat-badge {
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: #222;
+      border: 1px solid #333;
+      color: var(--accent2);
+      white-space: nowrap;
+    }
+
+    .exp-amount {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .btn-del {
+      background: none;
+      border: 1px solid #2a2a2a;
+      color: var(--muted);
+      border-radius: 6px;
+      width: 32px; height: 32px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-del:hover { border-color: var(--danger); color: var(--danger); }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 48px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 20px; }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .expense-row { grid-template-columns: 1fr auto; }
+      .cat-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>ExpenseLog</h1>
+  <span>Personal Finance Tracker</span>
+</header>
+
+<div class="container">
+
+  <!-- TOTAL -->
+  <div class="total-banner">
+    <div>
+      <div class="label">Total Spent</div>
+      <div class="amount">₹{{ "%.2f"|format(total) }}</div>
+    </div>
+    <div style="font-size:0.75rem; color:var(--muted); text-align:right;">
+      {{ expenses|length }} expense{{ 's' if expenses|length != 1 else '' }}
+    </div>
+  </div>
+
+  <!-- ADD FORM -->
+  <div class="add-form">
+    <h2>+ Add Expense</h2>
+    <form method="POST" action="/add">
+      <div class="form-grid">
+        <input name="title" placeholder="What did you spend on?" required />
+        <input name="amount" type="number" step="0.01" min="0" placeholder="Amount (₹)" required />
+        <select name="category">
+          <option>Food</option>
+          <option>Transport</option>
+          <option>Shopping</option>
+          <option>Health</option>
+          <option>Education</option>
+          <option>Entertainment</option>
+          <option>Utilities</option>
+          <option>Other</option>
+        </select>
+        <input name="date" type="date" />
+        <textarea name="note" class="full" rows="2" placeholder="Optional note..."></textarea>
+      </div>
+      <button class="btn-add" type="submit">Add Expense</button>
+    </form>
+  </div>
+
+  <!-- LIST -->
+  <div class="expenses-section">
+    <h2>Recent Expenses</h2>
+    {% if expenses %}
+    <div class="expense-list">
+      {% for e in expenses %}
+      <div class="expense-row">
+        <div>
+          <div class="exp-title">{{ e.title }}</div>
+          <div class="exp-meta">{{ e.date.strftime('%d %b %Y') }}{% if e.note %} · {{ e.note }}{% endif %}</div>
+        </div>
+        <span class="cat-badge">{{ e.category }}</span>
+        <span class="exp-amount">₹{{ "%.2f"|format(e.amount) }}</span>
+        <form method="POST" action="/delete/{{ e.id }}">
+          <button class="btn-del" type="submit" title="Delete">×</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">No expenses yet. Add your first one above.</div>
+    {% endif %}
+  </div>
+
+</div>
+</body>
+</html>
